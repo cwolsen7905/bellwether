@@ -1,4 +1,5 @@
-# Bellwether on www.ubixsys.com: the configuration it runs with in production.
+# Bellwether on www.ubixsys.com: a snapshot of the configuration it runs with in production.
+# The live copy is in the ubixsys-web repository (ask/), beside the site it answers about.
 # prompt.md is its system prompt; evals.json is its answer set (bellwether eval).
 
 site:

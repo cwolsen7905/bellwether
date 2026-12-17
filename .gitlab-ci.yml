@@ -7,7 +7,7 @@ workflow:
       when: never
     - when: always
 
-stages: [test]
+stages: [test, publish]
 
 # gofmt, go vet and the tests (with the race detector), in the Go image on the shell runner.
 go-check:
@@ -34,3 +34,22 @@ image-build:
     - out=$(docker run --rm "$img" 2>&1 || true); echo "$out"
     - docker image rm "$img" >/dev/null
     - 'echo "$out" | grep -q "bellwether: config:"'
+
+# On dev, publish the multi-arch image, tagged with the commit (what sites pin) and :dev.
+# ubixsys-web builds its Bellwether image FROM a pinned commit tag.
+publish-image:
+  stage: publish
+  tags: [shell]
+  timeout: 20 minutes
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" && $CI_PIPELINE_SOURCE == "push"'
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - >
+      docker buildx build --platform linux/amd64,linux/arm64 --provenance=false --push
+      -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE:dev" .
+  # The registry sometimes rejects a multi-arch index for a manifest pushed a moment
+  # earlier; a retry succeeds (the same race ubixsys-web retries).
+  retry:
+    max: 2
+    when: script_failure
