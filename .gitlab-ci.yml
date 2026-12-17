@@ -33,4 +33,4 @@ image-build:
     - docker build -t "$img" .
     - out=$(docker run --rm "$img" 2>&1 || true); echo "$out"
     - docker image rm "$img" >/dev/null
-    - echo "$out" | grep -q "bellwether: config:"
+    - 'echo "$out" | grep -q "bellwether: config:"'
