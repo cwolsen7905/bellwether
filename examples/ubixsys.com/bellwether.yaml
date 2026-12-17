@@ -1,0 +1,43 @@
+# Bellwether on www.ubixsys.com: the configuration it runs with in production.
+# prompt.md is its system prompt; evals.json is its answer set (bellwether eval).
+
+site:
+  name: uBixSys
+  url: https://www.ubixsys.com
+  aliases: [ubixsys.com]
+  about: open-source, self-hosted systems tooling.
+  title_suffix: " | uBixSys"
+
+assistant:
+  prompt_file: prompt.md
+  fallback: "Sorry, I couldn't put an answer together. The [manual](/manual/) and the project pages are the best place to look, and you can ask in the [community Discord](/discord)."
+  search_hint: every page of www.ubixsys.com (project pages, the manual, the guides)
+  example_query: uBixVault scoped token namespace
+
+github:
+  owner: ubixsys
+  repos:
+    ubixvault: Secrets manager (Raft, scoped tokens, console)
+    ubixreplikate: Kubernetes ConfigMap/Secret replicator
+    ubixgate: "MCP gateway: OIDC, deny-by-default rules, Vault-held credentials, audit"
+    ubixcore: Application framework and tooling
+    ubixcore-php: uBixCore for PHP
+    ubixcore-skeleton: Starter project for uBixCore
+    ubixshepherd: AI agent coordinator
+    ubixkelpie: AI merge-request review
+    ubixcollie: Document retrieval (RAG search) as an MCP tool
+    ubixsys-manual-examples: Tested code for the manual's guides (PHP, Python, Go, shell, YAML)
+
+links:
+  home: [www.brainchurts.com, brainchurts.com]   # the maker's site, for "who made you"
+  paths: [/discord]                              # a redirect to the Discord invite
+
+export:
+  intro: "uBixSys is open-source, self-hosted systems tooling: uBixVault (a secrets manager with a Vault-compatible API), uBixReplikate (Kubernetes ConfigMap and Secret replication), uBixGate (an MCP gateway), uBixCore (a PHP 8.5+ / React application framework with its tooling), uBixShepherd, uBixKelpie and uBixCollie (AI agent coordination, merge-request review and document retrieval), and a manual for running them and running AI coding agents safely."
+  note: Tested code for the guides is at https://github.com/ubixsys/ubixsys-manual-examples.
+  groups:
+    - {name: Projects, prefix: /ubix}
+    - {name: "Manual: guides", prefix: /manual/guides/}
+    - {name: "Manual: running AI coding agents", prefix: /manual/ai-agents/}
+    - {name: Manual, prefix: /manual/}
+    - {name: About, prefix: /}

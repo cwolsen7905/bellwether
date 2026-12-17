@@ -1,0 +1,7 @@
+# The least Bellwether needs: the site's name and address. It answers with its built-in
+# instructions, drafts no GitHub issues, and links only to the site's own pages.
+
+site:
+  name: Example Docs
+  url: https://docs.example.com
+  about: the documentation for Example, a tool that does one thing well.
