@@ -1,0 +1,36 @@
+# One pipeline per push: a merge request gets a merge request pipeline; its branch push then
+# starts none of its own. dev and tags always get push pipelines.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - when: always
+
+stages: [test]
+
+# gofmt, go vet and the tests (with the race detector), in the Go image on the shell runner.
+go-check:
+  stage: test
+  tags: [shell]
+  variables:
+    GO_IMAGE: golang:1.27
+  script:
+    - mkdir -p "$HOME/.cache/ubixbellwether-go"
+    - >
+      docker run --rm -v "$PWD:/src" -w /src --user "$(id -u):$(id -g)"
+      -v "$HOME/.cache/ubixbellwether-go:/cache"
+      -e HOME=/tmp -e GOCACHE=/cache/build -e GOMODCACHE=/cache/mod -e GOFLAGS=-buildvcs=false
+      "$GO_IMAGE" make check
+
+# The image builds, and its binary starts far enough to say it has no config.
+image-build:
+  stage: test
+  tags: [shell]
+  timeout: 15 minutes
+  script:
+    - img="ubixbellwether-ci:${CI_JOB_ID}"
+    - docker build -t "$img" .
+    - out=$(docker run --rm "$img" 2>&1 || true); echo "$out"
+    - docker image rm "$img" >/dev/null
+    - echo "$out" | grep -q "bellwether: config:"

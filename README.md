@@ -11,11 +11,12 @@ can draft a GitHub issue for the visitor to file themselves.
 A bellwether is the sheep wearing the bell that the rest of the flock follows. Bellwether
 leads people to the right page; the pages do the real work.
 
-> **Status: running in production, being extracted.** Bellwether has answered questions on
+> **Status: running in production, not yet released.** Bellwether has answered questions on
 > [ubixsys.com](https://www.ubixsys.com) since 2026-12-16 (the bell in the corner of every
-> page). Its code lives in the site's repository today and moves here next. The parts that
-> are specific to ubixsys.com (its persona, the list of repositories, link rules and eval
-> cases) are being turned into configuration first, so that it can serve any site.
+> page). This repository holds its code, with everything about ubixsys.com moved into a
+> config file ([examples/ubixsys.com](examples/ubixsys.com)); with that config it sends the
+> model the same prompt and tools, and writes the same llms.txt, byte for byte. The site
+> still runs its own copy until it switches to this one. There is no tagged release yet.
 
 ## Why Go
 
@@ -98,16 +99,59 @@ injection). Each case runs three times and passes on a majority.
 On ubixsys.com with Qwen3.8 27B (served by llama.cpp on an RTX 5090 laptop), the current set
 of 32 cases passes 32/32.
 
+## Try it
+
+You need Go 1.27, a built static site (any generator's HTML output), and
+[llama-swap](https://github.com/mostlygeek/llama-swap) serving a model with tool calling.
+
+```sh
+make build
+BELLWETHER_CONFIG=examples/minimal/bellwether.yaml \
+SITE_DIR=path/to/your/site/dist LISTEN=:8090 \
+LLM_URL=http://localhost:8080 LLM_MODEL=your-model-id \
+  bin/bellwether
+
+curl -N localhost:8090/api/ask/chat -H 'content-type: application/json' \
+  -d '{"session":"0123456789abcdef0123456789abcdef","message":"How do I install it?"}'
+```
+
+The answer streams back as server-sent events. The chat window ubixsys.com uses (the bell and
+its side panel) is not in this repository yet.
+
 ## Configure
 
-Today Bellwether is configured by environment variables:
+A YAML file describes the site. The least it needs is a name and an address
+([examples/minimal](examples/minimal/bellwether.yaml)); then Bellwether answers with built-in
+instructions, drafts no issues and links only to the site's own pages.
+[examples/ubixsys.com](examples/ubixsys.com/bellwether.yaml) is the full configuration
+ubixsys.com runs with.
+
+| Key | What it sets |
+|---|---|
+| `site.name`, `site.url` | the site's name and address (required) |
+| `site.aliases` | other hosts that serve the same site |
+| `site.about` | one sentence on what the site covers |
+| `site.title_suffix` | cut from page titles, e.g. `" \| uBixSys"` |
+| `assistant.prompt_file` or `assistant.prompt` | your own system prompt, a Go template over this config |
+| `assistant.fallback` | the reply when the model gives none |
+| `assistant.search_hint`, `assistant.example_query` | how the search tool describes the site to the model |
+| `github.owner`, `github.repos` | repositories issues may be drafted for, and linked |
+| `links.home` | sites that may be linked at their home page only |
+| `links.paths` | paths on the site that are not pages but may be linked (redirects) |
+| `export.intro`, `export.note`, `export.groups` | how `bellwether export` titles and groups llms.txt |
+
+Unknown keys are an error, so a typo cannot quietly turn a setting off. The eval set is
+`evals.json` beside the config.
+
+The rest is environment variables:
 
 | Variable | What it sets | Default |
 |---|---|---|
+| `BELLWETHER_CONFIG` | the config file | `/etc/bellwether/bellwether.yaml` |
 | `LISTEN` | address to listen on | `:8080` |
 | `SITE_DIR` | the built site (HTML) to answer from | `/site` |
-| `LLM_URL` | llama-swap (OpenAI-compatible, with tool calling) | |
-| `LLM_MODEL` | model id; must be the one already loaded | |
+| `LLM_URL` | llama-swap (OpenAI-compatible, with tool calling) | `http://localhost:8080` |
+| `LLM_MODEL` | model id; must be the one already loaded (required) | |
 | `LLM_REASONING` | `reasoning_effort` passed to the chat template | `low` |
 | `MAX_CONCURRENT` | questions answered at once | `2` |
 | `DATABASE_URL` | PostgreSQL, for local use | |
@@ -121,9 +165,11 @@ Per visitor: a burst of 6 questions, then one a minute and 100 a day. Questions 
 
 ## Not built yet
 
-- A configuration file for the parts that are still specific to ubixsys.com: the persona and
-  instructions, the repositories issues may be drafted for, the link rules and the eval cases.
-- A container image and Helm chart published from this repository.
+- A tagged release, and a container image and Helm chart published from this repository.
+  The [Dockerfile](Dockerfile) builds today.
+- The chat window (the bell and its side panel) as a drop-in script for any site.
+- URLs inside code blocks go through the same link check as prose, so on a site that lists no
+  repositories a `git clone` URL in an example shows as "(link removed)".
 - Model servers without llama-swap (plain llama.cpp, vLLM, Ollama): today the "which model is
   loaded" check uses llama-swap's `/running` endpoint.
 - Discord: a `/ask` slash command that answers in your server with the same model, sources,
