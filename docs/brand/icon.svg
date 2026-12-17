@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>Bellwether</title>
+  <rect width="32" height="32" fill="#0f62fe"/>
+  <!-- A plain bell: the one that leads. Square handle, flat lip, clapper as a flock square. -->
+  <rect x="14" y="5" width="4" height="3" fill="#ffffff"/>
+  <path d="M11 8h10l2 14H9z" fill="#ffffff"/>
+  <rect x="6.5" y="21.5" width="19" height="3" fill="#ffffff"/>
+  <rect x="14" y="26" width="4" height="4" fill="#ffffff" opacity="0.55"/>
+</svg>
