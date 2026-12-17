@@ -11,9 +11,10 @@ can draft a GitHub issue for the visitor to file themselves.
 A bellwether is the sheep wearing the bell that the rest of the flock follows. Bellwether
 leads people to the right page; the pages do the real work.
 
-> **Status: running in production, not yet released.** Bellwether has answered questions on
-> [ubixsys.com](https://www.ubixsys.com) since 2026-12-16 (the bell in the corner of every
-> page). This repository holds its code, with everything about ubixsys.com moved into a
+> **Status: an experiment and a reference, not a product.** It is not ready for anyone else to
+> run in production, and it may stay a reference for how to build something like this.
+> Bellwether has answered questions on [ubixsys.com](https://www.ubixsys.com) since
+> 2026-12-16 (the bell in the corner of every page). This repository holds its code, with everything about ubixsys.com moved into a
 > config file ([examples/ubixsys.com](examples/ubixsys.com)); with that config it sends the
 > model the same prompt and tools, and writes the same llms.txt, byte for byte. The site
 > still runs its own copy until it switches to this one. There is no tagged release yet.

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <title>uBixBellwether: answers from the site, with a link to the page.</title>
+  <rect width="1280" height="640" fill="#151b21"/>
+  <rect x="0" y="0" width="1280" height="8" fill="#0f62fe"/>
+  <!-- the Bellwether tile: a plain bell whose clapper is the family's faint square -->
+  <g transform="translate(80 80) scale(3.75)">
+    <rect width="32" height="32" fill="#0f62fe"/>
+    <rect x="14" y="5" width="4" height="3" fill="#ffffff"/>
+    <path d="M11 8h10l2 14H9z" fill="#ffffff"/>
+    <rect x="6.5" y="21.5" width="19" height="3" fill="#ffffff"/>
+    <rect x="14" y="26" width="4" height="4" fill="#ffffff" opacity="0.55"/>
+  </g>
+  <g font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" fill="#e3e8ec">
+    <text x="80" y="300" font-size="112"><tspan font-weight="300">uBix</tspan><tspan font-weight="600">Bellwether</tspan></text>
+    <text x="84" y="372" font-size="40" fill="#b3bec7">Ask the site. Get the answer, and the page.</text>
+  </g>
+  <!-- a question goes in, the pages are searched, one section answers, and the answer
+       comes back carrying its link (the amber bar and the blue square under it) -->
+  <g fill="none" stroke-width="8">
+    <path d="M84 446H324V510H144L114 536V510H84Z" stroke="#b3bec7" stroke-linejoin="miter"/>
+  </g>
+  <rect x="108" y="468" width="150" height="8" fill="#3a4550"/>
+  <rect x="108" y="486" width="100" height="8" fill="#3a4550"/>
+  <path d="M328 478H410" stroke="#3a4550" stroke-width="8"/>
+  <g fill="none" stroke-width="8">
+    <rect x="416" y="436" width="104" height="164" stroke="#2f7fb0"/>
+    <rect x="556" y="436" width="104" height="164" stroke="#4a6ee8"/>
+    <rect x="696" y="436" width="104" height="164" stroke="#8a4fc0"/>
+  </g>
+  <g fill="#3a4550">
+    <rect x="436" y="466" width="64" height="8"/><rect x="436" y="496" width="64" height="8"/><rect x="436" y="556" width="64" height="8"/>
+    <rect x="576" y="466" width="64" height="8"/><rect x="576" y="526" width="64" height="8"/><rect x="576" y="556" width="64" height="8"/>
+    <rect x="716" y="466" width="64" height="8"/><rect x="716" y="556" width="64" height="8"/>
+  </g>
+  <path d="M716 512H920" stroke="#7fbfa4" stroke-width="10"/>
+  <rect x="920" y="482" width="280" height="60" fill="#e0a43a"/>
+  <rect x="920" y="556" width="40" height="18" fill="#0f62fe"/>
+  <rect x="972" y="561" width="180" height="8" fill="#b3bec7"/>
+</svg>
