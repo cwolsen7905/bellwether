@@ -24,6 +24,10 @@ const MaxRounds = 5
 // write a tool call as plain text.
 const lastRound = "You have used all your tool calls. Answer the visitor now from what you have read, in plain prose with links. If the site does not answer the question, say so and point to the closest page."
 
+// retryLast follows a last round that produced no answer, usually because the model wrote a
+// tool call as text although no tools were offered. Asked once more, it nearly always answers.
+const retryLast = "Your reply was empty or a tool call, and no tools are left. Write your answer to the visitor now, as plain text with links to the pages you read."
+
 // Chatter is the model; *llm.Client satisfies it.
 type Chatter interface {
 	Chat(ctx context.Context, msgs []llm.Message, tools []llm.Tool, onDelta func(string)) (*llm.Result, error)
@@ -113,6 +117,22 @@ func (b *Bot) Ask(ctx context.Context, history []Turn, question, pagePath string
 			ans.Tools = append(ans.Tools, call.Function.Name)
 			out := b.run(call, question, read, ans, ev)
 			msgs = append(msgs, llm.Message{Role: "tool", ToolCallID: call.ID, Content: out})
+		}
+	}
+	if final == "" && ans.Rounds == MaxRounds {
+		ev.Reset()
+		msgs = append(msgs, llm.Message{Role: "system", Content: retryLast})
+		res, err := b.Model.Chat(ctx, msgs, nil, ev.Delta)
+		if err != nil {
+			return nil, err
+		}
+		ans.InputTokens += res.Usage.PromptTokens
+		ans.OutputTokens += res.Usage.CompletionTokens
+		if len(res.ToolCalls) == 0 {
+			final = stripToolMarkup(res.Content)
+		}
+		if final == "" {
+			ev.Reset()
 		}
 	}
 	if final == "" {
