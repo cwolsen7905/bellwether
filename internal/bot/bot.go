@@ -143,6 +143,7 @@ func (b *Bot) Ask(ctx context.Context, history []Turn, question, pagePath string
 		}
 	} else {
 		ans.Text = CheckLinks(final, b.Corpus, b.Config)
+		settleGap(ans, question)
 	}
 	ans.Sources = sources(ans.Text, read)
 	ans.Duration = time.Since(start)
