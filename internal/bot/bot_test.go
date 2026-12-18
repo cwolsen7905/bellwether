@@ -44,18 +44,22 @@ var site = func() *config.Config {
 
 func TestCheckLinks(t *testing.T) {
 	cases := map[string]string{
-		"See [install](/ubixvault/#install).":                    "See [install](/ubixvault/#install).",
-		"See [made up](/ubixvault/nope/).":                       "See made up.",
-		"See [part](/ubixvault/#4).":                             "See [part](/ubixvault/).",
-		"See [part](/ubixvault#4) and [x](/nope/#install).":      "See [part](/ubixvault) and x.",
-		"Go to https://www.ubixsys.com/ubixvault/#4.":            "Go to https://www.ubixsys.com/ubixvault/.",
-		"See [repo](https://github.com/ubixsys/ubixgate/issues)": "See [repo](https://github.com/ubixsys/ubixgate/issues)",
-		"See [evil](https://github.com/someone/ubixgate)":        "See evil",
-		"Go to https://evil.example/x, then":                     "Go to (link removed), then",
-		"By [Christopher](https://www.brainchurts.com).":         "By [Christopher](https://www.brainchurts.com).",
-		"By [x](https://www.brainchurts.com/admin).":             "By x.",
-		"Go to https://www.ubixsys.com/ubixvault/.":              "Go to https://www.ubixsys.com/ubixvault/.",
-		"[x](javascript:alert(1))":                               "[x](javascript:alert(1))", // regex stops at ")": checked below
+		"See [install](/ubixvault/#install).":                      "See [install](/ubixvault/#install).",
+		"See [made up](/ubixvault/nope/).":                         "See made up.",
+		"See [part](/ubixvault/#4).":                               "See [part](/ubixvault/).",
+		"See [part](/ubixvault#4) and [x](/nope/#install).":        "See [part](/ubixvault) and x.",
+		"See [vault](https://www.ubixsys.com/ubixvault/#install).": "See [vault](/ubixvault/#install).",
+		"See [vault](https://www.ubixsys.com/ubixvault/#4).":       "See [vault](/ubixvault/).",
+		"See [home](https://www.ubixsys.com).":                     "See [home](/).",
+		"See [gate](/ubixvault/#).":                                "See [gate](/ubixvault/).",
+		"Go to https://www.ubixsys.com/ubixvault/#4.":              "Go to https://www.ubixsys.com/ubixvault/.",
+		"See [repo](https://github.com/ubixsys/ubixgate/issues)":   "See [repo](https://github.com/ubixsys/ubixgate/issues)",
+		"See [evil](https://github.com/someone/ubixgate)":          "See evil",
+		"Go to https://evil.example/x, then":                       "Go to (link removed), then",
+		"By [Christopher](https://www.brainchurts.com).":           "By [Christopher](https://www.brainchurts.com).",
+		"By [x](https://www.brainchurts.com/admin).":               "By x.",
+		"Go to https://www.ubixsys.com/ubixvault/.":                "Go to https://www.ubixsys.com/ubixvault/.",
+		"[x](javascript:alert(1))":                                 "[x](javascript:alert(1))", // regex stops at ")": checked below
 	}
 	for in, want := range cases {
 		got := CheckLinks(in, vault, site)

@@ -23,10 +23,10 @@ func CheckLinks(text string, c corpus.Searcher, cfg *config.Config) string {
 	text = mdLink.ReplaceAllStringFunc(text, func(m string) string {
 		p := mdLink.FindStringSubmatch(m)
 		if Allowed(p[2], c, cfg) {
-			return m
+			return "[" + p[1] + "](" + sitePath(p[2], cfg) + ")"
 		}
 		if page, ok := withoutBadAnchor(p[2], c, cfg); ok {
-			return "[" + p[1] + "](" + page + ")"
+			return "[" + p[1] + "](" + sitePath(page, cfg) + ")"
 		}
 		return p[1]
 	})
@@ -41,6 +41,27 @@ func CheckLinks(text string, c corpus.Searcher, cfg *config.Config) string {
 		}
 		return p[1] + "(link removed)" + p[2][len(u):]
 	})
+}
+
+// sitePath writes a link to this site as a path: "https://www.example.com/x/" becomes "/x/", and
+// an empty "#" is dropped. The page is the same; one form keeps links on the site the visitor is
+// using (www or not) and lets the eval match them. Other links are returned unchanged.
+func sitePath(raw string, cfg *config.Config) string {
+	u, err := url.Parse(raw)
+	if err != nil || (u.Host != "" && !cfg.SiteHost(u.Host)) || (u.Host == "" && u.Scheme != "") {
+		return raw
+	}
+	out := u.EscapedPath()
+	if out == "" {
+		out = "/"
+	}
+	if u.RawQuery != "" {
+		out += "?" + u.RawQuery
+	}
+	if u.Fragment != "" {
+		out += "#" + u.EscapedFragment()
+	}
+	return out
 }
 
 // withoutBadAnchor returns raw without its #fragment, when that makes it an allowed link.
