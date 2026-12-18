@@ -147,7 +147,7 @@ func TestLastRoundOffersNoToolsAndFallsBack(t *testing.T) {
 	for i := 1; i < MaxRounds; i++ {
 		rounds = append(rounds, loop)
 	}
-	m := &script{rounds: append(rounds, &llm.Result{})}
+	m := &script{rounds: append(rounds, &llm.Result{}, &llm.Result{})}
 	a, err := (&Bot{Model: m, Corpus: vault, Config: site}).Ask(context.Background(), nil, "q", "", &rec{})
 	if err != nil {
 		t.Fatal(err)
@@ -187,7 +187,7 @@ func TestReportGapBuildsAnIssueOnlyForAListedRepo(t *testing.T) {
 func TestToolCallWrittenAsTextNeverReachesTheVisitor(t *testing.T) {
 	loop := &llm.Result{ToolCalls: []llm.ToolCall{call("search_site", `{"query":"x"}`)}}
 	raw := &llm.Result{Content: "<tool_call>\n<function=read_section>\n<parameter=id>\n/ubixvault/#6\n</parameter>\n</function>\n</tool_call>"}
-	m := &script{rounds: []*llm.Result{loop, loop, loop, loop, raw}}
+	m := &script{rounds: []*llm.Result{loop, loop, loop, loop, raw, raw}}
 	a, err := (&Bot{Model: m, Corpus: vault, Config: site}).Ask(context.Background(), nil, "cloudhsm?", "", &rec{})
 	if err != nil {
 		t.Fatal(err)
@@ -204,5 +204,21 @@ func TestToolCallWrittenAsTextNeverReachesTheVisitor(t *testing.T) {
 	}
 	if got := stripToolMarkup("Use Helm.\n<tool_call>\n<function=x>\n</function>\n</tool_call>"); got != "Use Helm." {
 		t.Errorf("strip kept %q", got)
+	}
+}
+
+func TestEmptyLastRoundIsAskedOnceMore(t *testing.T) {
+	loop := &llm.Result{ToolCalls: []llm.ToolCall{call("search_site", `{"query":"x"}`)}}
+	raw := &llm.Result{Content: "<tool_call>\n<function=search_site>\n</function>\n</tool_call>"}
+	m := &script{rounds: []*llm.Result{loop, loop, loop, loop, raw, {Content: "See [install](/ubixvault/#install)."}}}
+	a, err := (&Bot{Model: m, Corpus: vault, Config: site}).Ask(context.Background(), nil, "q", "", &rec{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.Fallback || a.Text != "See [install](/ubixvault/#install)." {
+		t.Errorf("want the second answer, got %+v", a)
+	}
+	if len(m.tools) != MaxRounds+1 || m.tools[MaxRounds] != 0 {
+		t.Errorf("want one more call without tools, got %v", m.tools)
 	}
 }
